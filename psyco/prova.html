@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>PSYCO — prova di stile</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@400;600&family=Zen+Kaku+Gothic+New:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#F4EFE6;--card:#FBF8F2;--ink:#1F1B16;--muted:#6B6157;--line:#D9D0C2;
+  --accent:#A8322A;--deep:#1F1B16;--on-deep:#F4EFE6;
+  --joy:#B8801A;--anger:#A8322A;--sad:#2E4A62;--fear:#6B5B8C;--disgust:#5E6B3A;
+  --serif:"Shippori Mincho","Hiragino Mincho ProN",Georgia,serif;
+  --sans:"Zen Kaku Gothic New",system-ui,sans-serif;
+}
+*{box-sizing:border-box;margin:0}
+html,body{background:var(--bg);color:var(--ink);font:15px/1.6 var(--sans);-webkit-font-smoothing:antialiased}
+body{max-width:480px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 20px) 20px calc(env(safe-area-inset-bottom) + 96px)}
+.label{font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--muted)}
+.serif{font-family:var(--serif)}
+header{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:8px}
+header h1{font:600 34px/1.1 var(--serif);margin-top:4px}
+.hanko{width:40px;height:40px;background:var(--accent);color:#FBF3EC;display:grid;place-items:center;font:600 22px var(--serif);border-radius:3px;transform:rotate(-3deg)}
+.hero{display:flex;align-items:center;gap:14px;margin:18px 0 26px}
+.hero p{font:400 19px/1.4 var(--serif)}
+.hero small{display:block;font:13px var(--sans);color:var(--muted);margin-top:2px}
+h2{display:flex;justify-content:space-between;align-items:baseline;margin:28px 0 10px}
+h2 span:first-child{font:600 19px var(--serif)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:4px;padding:16px}
+.practice{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.practice .card{display:flex;flex-direction:column;gap:6px;min-height:150px}
+.practice b{font:600 17px var(--serif)}
+.practice .meta{font-size:13px;color:var(--muted)}
+.practice svg{margin-bottom:auto}
+.done{font-size:12px;color:var(--accent)}
+.row{display:flex;align-items:center;gap:10px;padding:12px 0;border-top:1px solid var(--line)}
+.row:first-child{border-top:0;padding-top:0}
+.row:last-child{padding-bottom:0}
+.row .when{width:84px;flex:none}
+.row .when b{display:block;font:600 15px var(--serif)}
+.row .when span{font-size:11px;color:var(--muted)}
+.emos{display:flex;gap:6px;flex-wrap:wrap}
+.emo{border:1px solid var(--line);background:transparent;border-radius:999px;padding:3px 9px 3px 7px;font:12px var(--sans);color:var(--ink);display:flex;align-items:center;gap:5px}
+.emo i{width:8px;height:8px;border-radius:50%;background:var(--c)}
+.emo.on{background:var(--c);border-color:var(--c);color:#FBF8F2}
+.emo.on i{background:#FBF8F2}
+.q{padding:22px 18px}
+.q .num{font:400 13px var(--serif);color:var(--accent);letter-spacing:.1em}
+.q p{font:400 22px/1.45 var(--serif);margin:10px 0 18px}
+.btn{display:inline-flex;align-items:center;gap:8px;background:var(--deep);color:var(--on-deep);border:0;border-radius:999px;padding:10px 18px;font:500 14px var(--sans)}
+.ghost{background:transparent;color:var(--ink);border:1px solid var(--ink)}
+nav{position:fixed;left:0;right:0;bottom:0;background:var(--bg);border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:8px 0 calc(env(safe-area-inset-bottom) + 8px)}
+nav a{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;color:var(--muted);text-decoration:none;position:relative}
+nav a.on{color:var(--ink)}
+nav a.on::after{content:"";position:absolute;bottom:-6px;width:4px;height:4px;border-radius:50%;background:var(--accent)}
+nav svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}
+/* schermata respiro */
+#breath{display:none;min-height:calc(100vh - 140px);flex-direction:column;align-items:center;text-align:center}
+#breath .top{width:100%;display:flex;justify-content:space-between;align-items:center}
+#breath .stage{position:relative;width:280px;height:280px;margin:48px 0 24px;display:grid;place-items:center}
+#breath .stage svg{position:absolute;inset:0;animation:breathe 19s ease-in-out infinite}
+#breath .phase{font:400 30px var(--serif)}
+#breath .count{font:400 15px var(--serif);color:var(--muted);margin-top:4px}
+#breath .steps{display:flex;gap:22px;margin:8px 0 34px}
+#breath .steps div{font-size:12px;color:var(--muted)}
+#breath .steps b{display:block;font:400 22px var(--serif);color:var(--ink)}
+#breath .steps .cur b{color:var(--accent)}
+@keyframes breathe{0%{transform:scale(.72)}21%{transform:scale(1)}58%{transform:scale(1)}100%{transform:scale(.72)}}
+body.b #home{display:none}body.b #breath{display:flex}
+</style>
+</head>
+<body>
+<main id="home">
+  <header>
+    <div><div class="label">Mercoledì</div><h1>2 dicembre</h1></div>
+    <div class="hanko">心</div>
+  </header>
+
+  <div class="hero">
+    <span id="m1"></span>
+    <p>Respira. Sei qui.<small>Ishi ti accompagna oggi</small></p>
+  </div>
+
+  <h2><span>Pratica di oggi</span><span class="label">1 di 2</span></h2>
+  <div class="practice">
+    <div class="card">
+      <svg id="e1" width="44" height="44"></svg>
+      <b>Respiro</b><span class="meta">4 · 7 · 8 — 3 min</span>
+      <span class="done">● fatto alle 8:12</span>
+    </div>
+    <div class="card">
+      <svg width="44" height="44" viewBox="0 0 44 44" fill="none" stroke="var(--ink)" stroke-width="1.6" stroke-linecap="round"><path d="M6 32h32M10 32c0-7 5-12 12-12s12 5 12 12"/><circle cx="22" cy="11" r="3"/></svg>
+      <b>Meditazione</b><span class="meta">Body scan — 10 min</span>
+      <span class="meta">da fare</span>
+    </div>
+  </div>
+
+  <h2><span>Diario del mood</span><span class="label">Oggi</span></h2>
+  <div class="card" id="diary"></div>
+
+  <h2><span>Quesito</span><span class="label">Tutti →</span></h2>
+  <div class="card q">
+    <div class="num">01 / 12</div>
+    <p>Come sarebbe la mia vita se fosse in linea con i miei valori?</p>
+    <button class="btn ghost">Scrivi la risposta</button>
+  </div>
+</main>
+
+<section id="breath">
+  <div class="top"><span class="label">← Respiro</span><span class="label">4 · 7 · 8</span></div>
+  <div class="stage"><svg id="e2" viewBox="0 0 280 280"></svg>
+    <div><div class="phase">Trattieni</div><div class="count">5</div></div>
+  </div>
+  <div class="steps">
+    <div><b>4</b>inspira</div><div class="cur"><b>7</b>trattieni</div><div><b>8</b>espira</div>
+  </div>
+  <div class="label" style="margin-bottom:14px">Ciclo 2 di 4</div>
+  <button class="btn">Pausa</button>
+</section>
+
+<nav>
+  <a class="on"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="1.5"/></svg>Oggi</a>
+  <a><svg viewBox="0 0 24 24"><path d="M4 10c3-3 5 3 8 0s5-3 8 0M4 15c3-3 5 3 8 0s5-3 8 0"/></svg>Pratica</a>
+  <a><svg viewBox="0 0 24 24"><path d="M6 3h10l3 3v15H6z"/><path d="M9 9h7M9 13h7M9 17h4"/></svg>Diario</a>
+  <a><svg viewBox="0 0 24 24"><path d="M9 9a3 3 0 1 1 4 2.8c-.7.3-1 .9-1 1.6V14"/><circle cx="12" cy="18" r=".6"/><circle cx="12" cy="12" r="9"/></svg>Quesiti</a>
+</nav>
+
+<script>
+// Ensō: anello a pennello con spessore variabile e apertura
+function enso(svg, size, w){
+  const c=size/2, r=size/2-w, pts=[], N=90, gap=.13;
+  for(let i=0;i<=N;i++){
+    const t=i/N, a=-Math.PI/2+0.35 + t*(2*Math.PI*(1-gap));
+    const k=Math.sin(Math.PI*Math.min(1,t*1.15))*0.85+0.15;
+    const wob=Math.sin(t*17)*w*0.06;
+    pts.push([a, r+wob, w*k*(t>.9?(1-t)*10:1)]);
+  }
+  const out=pts.map(([a,rr,ww])=>[c+Math.cos(a)*(rr+ww/2),c+Math.sin(a)*(rr+ww/2)]);
+  const inn=pts.map(([a,rr,ww])=>[c+Math.cos(a)*(rr-ww/2),c+Math.sin(a)*(rr-ww/2)]).reverse();
+  const d='M'+out.concat(inn).map(p=>p.map(v=>v.toFixed(1)).join(' ')).join('L')+'Z';
+  svg.setAttribute('viewBox',`0 0 ${size} ${size}`);
+  svg.innerHTML=`<path d="${d}" fill="var(--ink)" opacity=".92"/>`;
+}
+enso(document.getElementById('e1'),44,5);
+enso(document.getElementById('e2'),280,20);
+
+// Mascotte Ishi
+function mascot(mood='calm', size=64){
+  const eyes={
+    calm:'<path d="M34 50q4 3 8 0M58 50q4 3 8 0" />',
+    joy:'<path d="M33 51q5-6 10 0M57 51q5-6 10 0" />',
+    anger:'<path d="M32 44l10 4M68 44l-10 4"/><circle cx="38" cy="52" r="2.4" fill="var(--ink)"/><circle cx="62" cy="52" r="2.4" fill="var(--ink)"/>',
+    sad:'<path d="M33 46l9-3M67 46l-9-3"/><circle cx="38" cy="53" r="2.4" fill="var(--ink)"/><circle cx="62" cy="53" r="2.4" fill="var(--ink)"/>',
+    fear:'<circle cx="38" cy="51" r="4"/><circle cx="62" cy="51" r="4"/>',
+    disgust:'<path d="M33 51h9M58 51h9"/>'
+  }[mood];
+  const mouth={calm:'M46 62q4 3 8 0',joy:'M44 60q6 8 12 0z',anger:'M45 65q5-4 10 0',sad:'M45 66q5-5 10 0',fear:'M47 64a3 3 0 1 0 6 0a3 3 0 1 0-6 0',disgust:'M44 64q3-3 6 0t6 0'}[mood];
+  return `<svg width="${size}" height="${size}" viewBox="0 0 100 100" fill="none" stroke="var(--ink)" stroke-linecap="round" stroke-linejoin="round" aria-label="Ishi">
+    <path d="M18 64c-4-20 10-40 34-42 22-2 34 14 32 34-1 18-14 26-34 26-17 0-29-5-32-18z" fill="var(--card)" stroke-width="3.2"/>
+    <path d="M24 70c4 7 14 10 26 10" stroke-width="1.4" opacity=".5"/>
+    <ellipse cx="30" cy="60" rx="5" ry="3" fill="var(--accent)" stroke="none" opacity=".22"/>
+    <ellipse cx="70" cy="60" rx="5" ry="3" fill="var(--accent)" stroke="none" opacity=".22"/>
+    <g stroke-width="2.6">${eyes}</g><path d="${mouth}" stroke-width="2.4" ${mood==='joy'?'fill="var(--ink)"':''}/>
+  </svg>`;
+}
+document.getElementById('m1').innerHTML=mascot('calm',72);
+
+// Diario
+const E=[['Gioia','--joy'],['Rabbia','--anger'],['Tristezza','--sad'],['Paura','--fear'],['Disgusto','--disgust']];
+const rows=[['Mattina','6 — 12',[0]],['Pomeriggio','12 — 18',[2,3]],['Sera','18 — 24',[]]];
+document.getElementById('diary').innerHTML=rows.map(([n,h,on])=>`<div class="row">
+  <div class="when"><b>${n}</b><span>${h}</span></div>
+  <div class="emos">${E.map(([e,c],i)=>`<button class="emo${on.includes(i)?' on':''}" style="--c:var(${c})"><i></i>${e}</button>`).join('')}</div>
+</div>`).join('');
+if(location.hash==='#respiro')document.body.classList.add('b');
+</script>
+</body>
+</html>
