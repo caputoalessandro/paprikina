@@ -1,0 +1,1026 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>PSYCO</title>
+<meta name="description" content="Respiro, meditazione, diario del mood e quesiti di riflessione.">
+<meta name="theme-color" content="#F4EFE6">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="PSYCO">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-32.png" sizes="32x32">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@400;600&family=Zen+Kaku+Gothic+New:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#F4EFE6;--card:#FBF8F2;--ink:#1F1B16;--muted:#6B6157;--line:#D9D0C2;
+  --accent:#A8322A;--deep:#1F1B16;--on-deep:#F4EFE6;
+  --joy:#C08A12;--anger:#C0392B;--sad:#2B6CB0;--fear:#9B7BD9;--disgust:#3D8A47;
+  --serif:"Shippori Mincho","Hiragino Mincho ProN","Yu Mincho",Georgia,serif;
+  --sans:"Zen Kaku Gothic New",system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+html,body{background:var(--bg);color:var(--ink);font:15px/1.6 var(--sans);-webkit-font-smoothing:antialiased}
+body{overflow-x:hidden}
+button,textarea,input{font:inherit;color:inherit}
+button{cursor:pointer;background:none;border:0;-webkit-tap-highlight-color:transparent}
+#app{max-width:520px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 20px) calc(env(safe-area-inset-right) + 20px) calc(env(safe-area-inset-bottom) + 100px) calc(env(safe-area-inset-left) + 20px)}
+body.nonav #app{padding-bottom:calc(env(safe-area-inset-bottom) + 32px)}
+.label{font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--muted)}
+.serif{font-family:var(--serif)}
+.muted{color:var(--muted)}
+header.top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:8px}
+header.top h1{font:600 32px/1.15 var(--serif);margin-top:4px}
+.hanko{width:42px;height:42px;flex:none;background:var(--accent);color:#FBF3EC;display:grid;place-items:center;font:600 22px var(--serif);border-radius:3px;transform:rotate(-3deg)}
+.back{display:flex;justify-content:space-between;align-items:center;min-height:44px;margin:-8px 0 8px}
+.back button{display:flex;align-items:center;gap:6px;padding:8px 8px 8px 0;font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--muted)}
+.hero{display:flex;align-items:center;gap:14px;margin:16px 0 24px}
+.hero p{font:400 19px/1.4 var(--serif)}
+.hero small{display:block;font:13px/1.5 var(--sans);color:var(--muted);margin-top:2px}
+h2{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin:28px 0 10px}
+h2>span:first-child{font:600 19px var(--serif)}
+h2 button{font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);padding:6px 0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:4px;padding:16px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.pcard{display:flex;flex-direction:column;align-items:flex-start;gap:4px;min-height:150px;text-align:left;width:100%}
+.pcard b{font:600 17px/1.3 var(--serif);margin-top:auto}
+.pcard .meta{font-size:13px;color:var(--muted)}
+.pcard .done{font-size:12px;color:var(--accent)}
+.pcard svg{margin-bottom:12px}
+.row{display:flex;flex-direction:column;gap:8px;padding:12px 0;border-top:1px solid var(--line)}
+.row:first-child{border-top:0;padding-top:0}
+.row:last-child{padding-bottom:0}
+.when{display:flex;align-items:baseline;gap:8px}
+.when b{font:600 15px/1.3 var(--serif)}
+.when span{font-size:11px;color:var(--muted)}
+.when.now b::after{content:"";display:inline-block;width:5px;height:5px;border-radius:50%;background:var(--accent);margin-left:6px;vertical-align:middle}
+.emos{display:flex;gap:6px;flex-wrap:wrap;flex:1;min-width:0}
+.emo{border:1px solid var(--line);border-radius:999px;padding:4px 10px 4px 8px;font-size:12.5px;display:flex;align-items:center;gap:6px;min-height:32px}
+.emo i{width:8px;height:8px;border-radius:50%;background:var(--c);flex:none}
+.emo.on{background:color-mix(in srgb,var(--c) 20%,var(--card));border-color:var(--c);box-shadow:inset 0 0 0 1px var(--c)}
+.emo.on i{box-shadow:0 0 0 2px color-mix(in srgb,var(--c) 35%,transparent)}
+.note{width:100%;margin-top:8px;border:0;border-bottom:1px solid var(--line);background:transparent;padding:6px 0;font:14px/1.5 var(--sans);resize:none;outline:none}
+.note:focus{border-color:var(--ink)}
+.q{padding:22px 18px;display:block;width:100%;text-align:left}
+.num{font:400 13px var(--serif);color:var(--accent);letter-spacing:.1em}
+.q p{font:400 21px/1.45 var(--serif);margin:10px 0 16px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;background:var(--deep);color:var(--on-deep);border:1px solid var(--deep);border-radius:999px;padding:10px 20px;font-weight:500;font-size:14px;min-height:44px}
+.btn.ghost{background:transparent;color:var(--ink);border-color:var(--ink)}
+.btn.quiet{background:transparent;color:var(--muted);border-color:transparent}
+.btn.wide{width:100%}
+.list{display:flex;flex-direction:column}
+.item{display:flex;align-items:center;gap:14px;padding:14px 0;border-top:1px solid var(--line);width:100%;text-align:left}
+.item:first-child{border-top:0}
+.item .t{flex:1;min-width:0}
+.item b{display:block;font:600 16px/1.35 var(--serif)}
+.item small{display:block;font-size:13px;color:var(--muted)}
+.item .chk{font-size:12px;color:var(--accent)}
+.arrow{color:var(--muted)}
+nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:5;background:var(--bg);border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:6px calc(env(safe-area-inset-right) + 4px) calc(env(safe-area-inset-bottom) + 8px) calc(env(safe-area-inset-left) + 4px)}
+body.nonav nav.tabs{display:none}
+nav.tabs button{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;color:var(--muted);position:relative;flex:1;min-width:0;padding:4px 0}
+nav.tabs button.on{color:var(--ink)}
+nav.tabs button.on::after{content:"";position:absolute;bottom:-5px;width:4px;height:4px;border-radius:50%;background:var(--accent)}
+nav.tabs svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}
+/* player */
+.player{display:flex;flex-direction:column;align-items:center;text-align:center;min-height:calc(100vh - 120px);min-height:calc(100dvh - 120px)}
+.player h1{font:600 26px/1.2 var(--serif)}
+.player .sub{color:var(--muted);font-size:14px;margin-top:4px;max-width:30em}
+.stage{position:relative;width:min(280px,72vw);aspect-ratio:1;margin:36px 0 22px;display:grid;place-items:center}
+.stage svg.ens{position:absolute;inset:0;width:100%;height:100%;transform:scale(.72);transition-property:transform;transition-timing-function:ease-in-out}
+.stage.slow svg.ens{animation:slow 12s ease-in-out infinite}
+@keyframes slow{0%,100%{transform:scale(.8)}50%{transform:scale(.95)}}
+.phase{font:400 28px/1.2 var(--serif);position:relative}
+.count{font:400 15px var(--serif);color:var(--muted);margin-top:4px;position:relative;min-height:1.5em}
+.timer{font:400 40px/1 var(--serif);position:relative;font-variant-numeric:tabular-nums}
+.steps{display:flex;gap:20px;justify-content:center;margin:4px 0 24px;flex-wrap:wrap}
+.steps div{font-size:12px;color:var(--muted);min-width:44px}
+.steps b{display:block;font:400 22px var(--serif);color:var(--ink)}
+.steps .cur b{color:var(--accent)}
+.guide{font:400 18px/1.55 var(--serif);min-height:5.2em;max-width:22em;margin:0 0 20px;transition:opacity .6s}
+.stepper{display:flex;align-items:center;gap:16px;margin:4px 0 22px}
+.stepper button{width:44px;height:44px;border:1px solid var(--line);border-radius:50%;font-size:20px;line-height:1}
+.stepper span{font:400 18px var(--serif);min-width:7em}
+.actions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:auto;padding-top:10px}
+/* grafici */
+.legend{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.lg{display:flex;align-items:center;gap:6px;font-size:12px;border:1px solid var(--line);border-radius:999px;padding:4px 10px;min-height:32px}
+.lg.on{border-color:var(--ink)}
+.lg.off,.smr.off,.tr.off{opacity:.4}
+.chart{position:relative;touch-action:pan-y}
+.chart rect[data-i]{cursor:pointer}
+.tip{position:absolute;top:0;z-index:2;background:var(--card);border:1px solid var(--line);border-radius:4px;padding:10px 12px;min-width:150px;box-shadow:0 6px 18px rgba(0,0,0,.08);font-size:13px}
+.tip .tr{display:flex;align-items:center;gap:6px;padding:1px 0}
+.tip .tr span{flex:1}
+.tip .tr b{font:400 14px var(--serif)}
+.tipgo{margin-top:6px;font-size:12px;color:var(--accent);padding:6px 0 0}
+.sm{display:flex;flex-direction:column;gap:12px}
+.smr{display:grid;grid-template-columns:92px 1fr 24px;align-items:end;gap:10px}
+.smn{display:flex;align-items:center;gap:6px;font-size:13px;padding-bottom:2px}
+.smb{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;height:34px;align-items:end;border-bottom:1px solid var(--line)}
+.smb i{display:block;background:var(--c);border-radius:3px 3px 0 0;min-height:0}
+.smb i.z{height:2px!important;background:var(--line);border-radius:1px}
+.smb i.f{background:transparent}
+.smt{font:400 16px var(--serif);text-align:right}
+.smx .smb{height:auto;border:0}
+.smx b{font-size:11px;font-weight:400;color:var(--muted);text-align:center}
+.ncard{display:block;width:100%;text-align:left}
+.ncard p{font:400 17px/1.55 var(--serif);white-space:pre-wrap;overflow-wrap:anywhere}
+.ncard small{display:block;margin-top:8px;font-size:12px;color:var(--muted)}
+.ncard .pin{display:block;font-size:11px;color:var(--accent);margin-bottom:4px;letter-spacing:.05em}
+.clamp{display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical;overflow:hidden}
+/* calendario */
+.cal-head{display:flex;justify-content:space-between;align-items:center;margin:8px 0 12px}
+.cal-head b{font:600 20px var(--serif);text-transform:capitalize}
+.cal-head button{width:44px;height:44px;font-size:20px;color:var(--muted)}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}
+.cal .dow{font-size:11px;color:var(--muted);padding-bottom:4px}
+.day{aspect-ratio:1/1.15;border-radius:4px;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding-top:6px;gap:4px;font:400 14px var(--serif);min-width:0}
+.day.has{background:var(--card);border:1px solid var(--line)}
+.day.today{outline:1.5px solid var(--ink);outline-offset:-1px}
+.day.future{color:var(--muted);opacity:.5}
+.dots{display:flex;gap:2px;flex-wrap:wrap;justify-content:center;max-width:30px}
+.dots i{width:6px;height:6px;border-radius:50%;background:var(--c)}
+.pr{font-size:9px;color:var(--accent);line-height:1}
+/* quesiti */
+.answer{width:100%;min-height:180px;border:1px solid var(--line);border-radius:4px;background:var(--card);padding:14px;font:17px/1.6 var(--serif);resize:vertical;outline:none}
+.answer:focus{border-color:var(--ink)}
+.qtitle{font:400 25px/1.4 var(--serif);margin:10px 0 22px}
+.past{padding:14px 0;border-top:1px solid var(--line)}
+.past .label{margin-bottom:4px}
+.past p{font:16px/1.6 var(--serif);white-space:pre-wrap;overflow-wrap:anywhere}
+.saved{font-size:12px;color:var(--muted);min-height:1.5em;margin-top:6px}
+.input{width:100%;border:1px solid var(--line);border-radius:4px;background:var(--card);padding:12px;font:17px/1.5 var(--serif);outline:none;resize:vertical}
+/* impostazioni */
+.pal{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.pal button{border:1px solid var(--line);border-radius:4px;padding:10px;text-align:left;background:var(--card)}
+.pal button.on{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.pal .sw{display:flex;gap:4px;margin-bottom:8px}
+.pal .sw i{width:18px;height:18px;border-radius:50%;border:1px solid rgba(0,0,0,.12)}
+.pal b{font:600 14px var(--serif)}
+.toggle{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;text-align:left;padding:4px 0}
+.sw-t{width:46px;height:28px;border-radius:999px;background:var(--line);position:relative;flex:none;transition:background .2s}
+.sw-t::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:var(--card);transition:transform .2s;box-shadow:0 1px 2px rgba(0,0,0,.2)}
+.toggle.on .sw-t{background:var(--deep)}
+.toggle.on .sw-t::after{transform:translateX(18px)}
+.stack{display:flex;flex-direction:column;gap:10px}
+.empty{color:var(--muted);font:16px/1.6 var(--serif);text-align:center;padding:24px 8px}
+.fadein{animation:fi .4s ease}
+@keyframes fi{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<nav class="tabs" id="tabs"></nav>
+
+<script>
+"use strict";
+/* ============ Dati ============ */
+const KEY = "psyco.v1";
+const PALETTES = {
+  washi: { name:"Washi", desc:"Carta", "--bg":"#F4EFE6","--card":"#FBF8F2","--ink":"#1F1B16","--muted":"#6B6157","--line":"#D9D0C2","--accent":"#A8322A","--deep":"#1F1B16","--on-deep":"#F4EFE6",
+           "--joy":"#C08A12","--anger":"#C0392B","--sad":"#2B6CB0","--fear":"#9B7BD9","--disgust":"#3D8A47" },
+  sumi:  { name:"Sumi", desc:"Notte", "--bg":"#1A1815","--card":"#24211D","--ink":"#EDE6DA","--muted":"#A79D90","--line":"#3A352F","--accent":"#D9685C","--deep":"#EDE6DA","--on-deep":"#1A1815",
+           "--joy":"#C4922A","--anger":"#DB5248","--sad":"#336CC8","--fear":"#A888E2","--disgust":"#47A05A" },
+  wabi:  { name:"Wabi", desc:"Terra", "--bg":"#EFE9DF","--card":"#F7F2EA","--ink":"#2B2620","--muted":"#6A5F53","--line":"#D6CCBC","--accent":"#8A4A2C","--deep":"#4E5A40","--on-deep":"#F7F2EA",
+           "--joy":"#B07D10","--anger":"#B5362A","--sad":"#2867A8","--fear":"#9A7AD8","--disgust":"#3B8545" }
+};
+const EMO = [
+  { k:"joy", n:"Gioia" }, { k:"anger", n:"Rabbia" }, { k:"sad", n:"Tristezza" }, { k:"fear", n:"Paura" }, { k:"disgust", n:"Disgusto" }
+];
+const SLOTS = [
+  { k:"m", n:"Mattina", h:"fino alle 12" }, { k:"p", n:"Pomeriggio", h:"12 — 18" }, { k:"s", n:"Sera", h:"dalle 18" }
+];
+const BREATH = [
+  { id:"b478", name:"Respiro 4·7·8", desc:"Rallenta il corpo, aiuta prima di dormire", cycles:4, min:2, max:8,
+    phases:[["Inspira",4,1,"dal naso"],["Trattieni",7,1,""],["Espira",8,0,"dalla bocca, piano"]] },
+  { id:"box", name:"Respiro quadrato", desc:"Quattro tempi uguali per ritrovare il centro", cycles:6, min:3, max:15,
+    phases:[["Inspira",4,1,""],["Trattieni",4,1,"a polmoni pieni"],["Espira",4,0,""],["Trattieni",4,0,"a polmoni vuoti"]] },
+  { id:"coer", name:"Coerenza cardiaca", desc:"Cinque secondi dentro, cinque fuori", cycles:18, min:6, max:36,
+    phases:[["Inspira",5,1,""],["Espira",5,0,""]] },
+  { id:"sigh", name:"Sospiro calmante", desc:"Due inspirazioni e una lunga espirazione", cycles:8, min:3, max:15,
+    phases:[["Inspira",2,.86,"dal naso"],["Ancora un po'",1,1,"riempi fino in cima"],["Espira",6,0,"lunga, dalla bocca"]] }
+];
+const MED = [
+  { id:"m-resp", name:"Respiro consapevole", tech:"Mindfulness", desc:"Ancorarsi al respiro, senza cambiarlo", min:5, steps:[
+    [0,"Trova una posizione comoda. Lascia che gli occhi si chiudano, o che lo sguardo si posi in basso."],
+    [.08,"Senti il peso del corpo, i punti in cui tocchi la sedia o il pavimento."],
+    [.18,"Porta l'attenzione al respiro. Non serve cambiarlo: osserva soltanto."],
+    [.32,"Nota l'aria fresca che entra, e quella più tiepida che esce."],
+    [.48,"Se la mente si allontana va bene. Accorgitene, e torna al respiro con gentilezza."],
+    [.66,"Ogni ritorno al respiro è la pratica stessa."],
+    [.84,"Allarga l'attenzione a tutto il corpo che respira."],
+    [.95,"Quando vuoi, muovi piano le dita e riapri gli occhi."] ] },
+  { id:"m-suso", name:"Contare i respiri", tech:"Zen · susokukan", desc:"Contare da uno a dieci, e ricominciare", min:8, steps:[
+    [0,"Siediti con la schiena dritta ma non rigida. Le mani raccolte in grembo."],
+    [.07,"Lo sguardo a terra, un metro davanti a te, morbido e non a fuoco."],
+    [.15,"A ogni espirazione conta mentalmente: uno. Alla successiva: due. Fino a dieci."],
+    [.3,"Arrivato a dieci, ricomincia da uno."],
+    [.45,"Se perdi il conto, o ti ritrovi a undici, dodici… sorridi e riparti da uno. È normale."],
+    [.62,"Lascia che il numero si allunghi per tutta l'espirazione: uuunooo…"],
+    [.8,"Non conta arrivare a dieci. Conta tornare."],
+    [.94,"Lascia andare i numeri. Resta un momento così, seduto, prima di alzarti."] ] },
+  { id:"m-body", name:"Body scan", tech:"MBSR", desc:"Attraversare il corpo, una parte alla volta", min:10, steps:[
+    [0,"Sdraiati o siediti comodamente. Fai tre respiri un po' più lunghi."],
+    [.06,"Porta l'attenzione ai piedi. Senti le dita, le piante, i talloni."],
+    [.16,"Sali alle caviglie e ai polpacci. Nota calore, peso, formicolio. Anche niente va bene."],
+    [.26,"Le ginocchia, le cosce. Lascia che si appoggino."],
+    [.36,"Il bacino e la pancia. Senti la pancia che si alza e si abbassa col respiro."],
+    [.47,"Il petto e la schiena. Se trovi tensione, respiraci dentro, senza forzare."],
+    [.58,"Le mani, le braccia, le spalle. Lascia scendere le spalle lontano dalle orecchie."],
+    [.69,"Il collo, la mascella. Separa un poco i denti."],
+    [.78,"Il viso: la fronte, gli occhi, le guance. Ammorbidisci."],
+    [.87,"Ora senti il corpo intero, tutto insieme, che respira."],
+    [.96,"Torna piano nella stanza. Muoviti come ti viene."] ] },
+  { id:"m-jac", name:"Rilassamento muscolare", tech:"Jacobson", desc:"Contrarre e rilasciare, per sciogliere la tensione", min:10, steps:[
+    [0,"Siediti o sdraiati. Per ogni zona: contrai per cinque secondi, poi lascia andare di colpo e senti la differenza."],
+    [.06,"Mani: stringi i pugni forte… e rilascia. Nota il calore che arriva."],
+    [.15,"Braccia: piega i gomiti e contrai i bicipiti… e lascia cadere."],
+    [.24,"Spalle: tirale su verso le orecchie… e falle cadere giù."],
+    [.33,"Viso: strizza occhi, fronte e labbra… e distendi tutto."],
+    [.42,"Mascella: stringi i denti… e apri appena la bocca."],
+    [.51,"Pancia: contrai gli addominali come per proteggerti… e molla."],
+    [.6,"Gambe: spingi i talloni a terra e tendi le cosce… e rilascia."],
+    [.69,"Piedi: tira le punte verso di te… e lasciale andare."],
+    [.79,"Ora resta fermo. Passa in rassegna il corpo: dove c'è ancora tensione, respiraci dentro."],
+    [.92,"Senti il corpo pesante e morbido. Torna piano, senza fretta."] ] },
+  { id:"m-metta", name:"Gentilezza amorevole", tech:"Metta", desc:"Coltivare calore verso di sé e verso gli altri", min:8, steps:[
+    [0,"Siediti comodo. Porta una mano sul cuore, se ti va."],
+    [.08,"Ripeti piano, dentro di te: che io possa stare bene. Che io possa essere sereno. Che io possa essere gentile con me."],
+    [.26,"Se arriva resistenza, va bene. Lascia che le parole siano solo un'intenzione."],
+    [.36,"Ora pensa a una persona cara. Vedi il suo viso. Che tu possa stare bene. Che tu possa essere sereno."],
+    [.52,"Pensa a una persona neutra, qualcuno che incroci senza conoscere. Anche a lei: che tu possa stare bene."],
+    [.66,"Se te la senti, pensa a una persona con cui c'è difficoltà. Solo quanto basta: che anche tu possa stare bene."],
+    [.8,"Allarga a tutti gli esseri, ovunque siano: che tutti possano stare bene."],
+    [.93,"Torna a te. Che io possa stare bene. Resta un momento in questo calore."] ] },
+  { id:"m-rain", name:"RAIN", tech:"Emozioni difficili", desc:"Riconoscere, accogliere, indagare, nutrire", min:8, steps:[
+    [0,"Porta alla mente una situazione che ti pesa. Non la più dura: una media."],
+    [.08,"R · Riconosci. Che cosa sta succedendo dentro di me, adesso? Dai un nome: rabbia, paura, tristezza…"],
+    [.26,"A · Accogli. Lascia che ci sia. Puoi dirti: sì, anche questo. Non devi aggiustarlo."],
+    [.44,"I · Indaga con gentilezza. Dove lo senti nel corpo? Che cosa crede questa parte di te? Di che cosa ha bisogno?"],
+    [.64,"N · Nutri. Offri a quella parte ciò di cui ha bisogno: una frase gentile, una mano sul petto, un respiro."],
+    [.82,"Dopo RAIN: nota chi sei adesso, più ampio di quella emozione."],
+    [.94,"Respira. Lascia andare la pratica."] ] },
+  { id:"m-nuvole", name:"Pensieri come nuvole", tech:"Defusione · ACT", desc:"Osservare i pensieri senza seguirli", min:8, steps:[
+    [0,"Siediti comodamente e lascia che il respiro trovi il suo ritmo."],
+    [.1,"Immagina di essere sdraiato su un prato, a guardare il cielo."],
+    [.22,"Ogni pensiero che arriva, mettilo su una nuvola. Lascia che passi."],
+    [.36,"Puoi anche dirti: sto avendo il pensiero che… E lasciarlo andare con la nuvola."],
+    [.52,"Se ti accorgi di essere salito sulla nuvola, scendi con gentilezza e torna a guardare."],
+    [.68,"Anche le emozioni possono passare così: nuvole più grandi, più scure. Il cielo resta."],
+    [.84,"Tu sei il cielo, non le nuvole."],
+    [.96,"Torna lentamente al respiro, e poi alla stanza."] ] },
+  { id:"m-54321", name:"5 · 4 · 3 · 2 · 1", tech:"Grounding", desc:"Tornare al presente con i sensi, utile nell'ansia", min:5, steps:[
+    [0,"Fermati dove sei. Fai un respiro lento."],
+    [.08,"Guarda intorno a te e nomina cinque cose che vedi."],
+    [.28,"Nota quattro cose che puoi toccare: i vestiti, la superficie sotto di te, l'aria sulla pelle."],
+    [.48,"Ascolta: tre suoni, vicini o lontani."],
+    [.66,"Cerca due odori. Se non ne senti, immagina due profumi che ti piacciono."],
+    [.82,"Una cosa che senti in bocca, un sapore."],
+    [.92,"Sei qui, adesso. Fai un ultimo respiro lento."] ] },
+  { id:"m-luogo", name:"Il luogo sicuro", tech:"Visualizzazione", desc:"Costruire un rifugio interiore a cui tornare", min:8, steps:[
+    [0,"Chiudi gli occhi. Fai qualche respiro lento e lascia che il corpo si appoggi."],
+    [.08,"Immagina un luogo in cui ti senti al sicuro. Reale o inventato: una spiaggia, una stanza, un bosco."],
+    [.2,"Guardati intorno. Che colori ci sono? Com'è la luce?"],
+    [.34,"Ascolta i suoni di questo posto. E nota la temperatura dell'aria sulla pelle."],
+    [.48,"C'è un profumo? Che cosa senti sotto i piedi, o sotto le mani?"],
+    [.62,"Qui niente può farti del male. Senti nel corpo com'è sentirsi al sicuro."],
+    [.76,"Scegli una parola per questo luogo. Potrai usarla per tornarci quando ne hai bisogno."],
+    [.9,"Salutalo, sapendo che resta lì. Torna piano nella stanza e apri gli occhi."] ] },
+  { id:"m-kinhin", name:"Camminata", tech:"Zen · kinhin", desc:"Meditare camminando, passo dopo passo", min:8, steps:[
+    [0,"Alzati. Trova uno spazio di pochi passi, anche solo un corridoio."],
+    [.08,"Mani unite davanti al petto o lungo i fianchi. Lo sguardo in basso, davanti a te."],
+    [.18,"Cammina molto lentamente. Un mezzo passo per ogni respiro."],
+    [.32,"Senti il tallone che si appoggia, la pianta, le dita. Il peso che passa da un piede all'altro."],
+    [.5,"Quando arrivi in fondo, fermati, girati con calma e riparti."],
+    [.66,"Se la mente scappa, torna alla sensazione dei piedi."],
+    [.84,"Non stai andando da nessuna parte. Sei già arrivato, a ogni passo."],
+    [.95,"Fermati. Senti il corpo in piedi, intero. Inchinati appena, se ti va."] ] },
+  { id:"m-libera", name:"Silenzio", tech:"Zen · shikantaza", desc:"Solo sedere. Timer e campana, senza guida", min:10, steps:[
+    [0,"Solo sedere. Niente da ottenere, niente da fare."] ] }
+];
+const SEED_Q = [
+  "Come sarebbe la mia vita se fosse in linea con i miei valori?",
+  "Quali sono le tre cose che per me contano davvero?",
+  "Che cosa sto evitando, e cosa mi costa evitarlo?",
+  "Quale piccolo passo posso fare questa settimana verso ciò che conta per me?",
+  "Che cosa mi direbbe una persona che mi vuole bene, guardandomi oggi?",
+  "Quale pensiero mi ha accompagnato di più oggi? È un fatto o un'interpretazione?",
+  "Per cosa provo gratitudine oggi?",
+  "Qual è stato, di recente, un momento in cui mi sono sentito davvero me?"
+];
+
+const uid = () => Math.random().toString(36).slice(2, 10);
+function fresh(){
+  return { v:1, palette:"washi", sound:true, days:{}, lastBreath:"b478", notes:[],
+    questions: SEED_Q.map(t => ({ id:uid(), text:t, answers:[] })) };
+}
+let S;
+try { S = Object.assign(fresh(), JSON.parse(localStorage.getItem(KEY) || "{}")); } catch(e) { S = fresh(); }
+function save(){ try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e) {} }
+
+/* ============ Utilità ============ */
+const $ = (s, r=document) => r.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const pad = n => String(n).padStart(2, "0");
+const dkey = (d=new Date()) => `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const fromKey = k => { const [y,m,d] = k.split("-").map(Number); return new Date(y, m-1, d); };
+const today = () => dkey();
+const slotNow = () => { const h = new Date().getHours(); return h < 12 ? "m" : h < 18 ? "p" : "s"; };
+const fmtDate = (k, o) => fromKey(k).toLocaleDateString("it-IT", o);
+const mmss = s => `${Math.floor(s/60)}:${pad(Math.floor(s%60))}`;
+function getDay(k, create){
+  let d = S.days[k];
+  if (!d && create) d = S.days[k] = { mood:{m:[],p:[],s:[]}, notes:{m:"",p:"",s:""}, done:[] };
+  if (d){ d.mood ||= {m:[],p:[],s:[]}; d.notes ||= {m:"",p:"",s:""}; d.done ||= []; }
+  return d;
+}
+const exById = id => BREATH.find(x => x.id === id) || MED.find(x => x.id === id);
+const isBreath = id => BREATH.some(x => x.id === id);
+function doneToday(kind){
+  const d = getDay(today());
+  return d ? d.done.filter(x => kind === "b" ? isBreath(x.id) : !isBreath(x.id)) : [];
+}
+function streak(){
+  let n = 0, d = new Date();
+  if (!(getDay(dkey(d))?.done.length)) d.setDate(d.getDate() - 1);
+  while (getDay(dkey(d))?.done.length){ n++; d.setDate(d.getDate() - 1); }
+  return n;
+}
+function moodOf(k){
+  const d = getDay(k); if (!d) return "calm";
+  const order = ["s","p","m"];
+  const start = k === today() ? order.indexOf(slotNow()) : 0;
+  for (const s of order.slice(start)){ const a = d.mood[s]; if (a?.length) return a[a.length - 1]; }
+  return "calm";
+}
+
+/* ============ Disegni ============ */
+function ensoPath(size, w){
+  const c = size/2, r = size/2 - w, N = 96, gap = .13, out = [], inn = [];
+  for (let i = 0; i <= N; i++){
+    const t = i/N, a = -Math.PI/2 + .35 + t * (2*Math.PI*(1-gap));
+    const k = (Math.sin(Math.PI*Math.min(1, t*1.15))*.85 + .15) * (t > .9 ? (1-t)*10 : 1);
+    const rr = r + Math.sin(t*17)*w*.06, ww = w*k;
+    out.push([c + Math.cos(a)*(rr+ww/2), c + Math.sin(a)*(rr+ww/2)]);
+    inn.unshift([c + Math.cos(a)*(rr-ww/2), c + Math.sin(a)*(rr-ww/2)]);
+  }
+  return "M" + out.concat(inn).map(p => p.map(v => v.toFixed(1)).join(" ")).join("L") + "Z";
+}
+const enso = (size, w, cls="") => `<svg class="${cls}" viewBox="0 0 ${size} ${size}" width="${size}" height="${size}" aria-hidden="true"><path d="${ensoPath(size,w)}" fill="var(--ink)" opacity=".92"/></svg>`;
+const medIcon = `<svg width="44" height="44" viewBox="0 0 44 44" fill="none" stroke="var(--ink)" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M6 32h32M10 32c0-7 5-12 12-12s12 5 12 12"/><circle cx="22" cy="11" r="3"/></svg>`;
+
+/* Mascotte Ishi: sassolino a inchiostro. mood: calm, joy (=happy), anger, sad, fear, disgust */
+function mascot(mood="calm", size=64){
+  if (mood === "happy") mood = "joy";
+  const eyes = {
+    calm:'<path d="M34 50q4 3 8 0M58 50q4 3 8 0"/>',
+    joy:'<path d="M33 51q5-6 10 0M57 51q5-6 10 0"/>',
+    anger:'<path d="M32 44l10 4M68 44l-10 4"/><circle cx="38" cy="52" r="2.4" fill="var(--ink)"/><circle cx="62" cy="52" r="2.4" fill="var(--ink)"/>',
+    sad:'<path d="M33 46l9-3M67 46l-9-3"/><circle cx="38" cy="53" r="2.4" fill="var(--ink)"/><circle cx="62" cy="53" r="2.4" fill="var(--ink)"/>',
+    fear:'<circle cx="38" cy="51" r="4"/><circle cx="62" cy="51" r="4"/>',
+    disgust:'<path d="M33 51h9M58 51h9"/>'
+  }[mood] || "";
+  const mouth = { calm:"M46 62q4 3 8 0", joy:"M44 60q6 8 12 0z", anger:"M45 65q5-4 10 0", sad:"M45 66q5-5 10 0",
+    fear:"M47 64a3 3 0 1 0 6 0a3 3 0 1 0-6 0", disgust:"M44 64q3-3 6 0t6 0" }[mood] || "M46 62q4 3 8 0";
+  return `<svg width="${size}" height="${size}" viewBox="0 0 100 100" fill="none" stroke="var(--ink)" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Ishi">
+    <path d="M18 64c-4-20 10-40 34-42 22-2 34 14 32 34-1 18-14 26-34 26-17 0-29-5-32-18z" fill="var(--card)" stroke-width="3.2"/>
+    <path d="M24 70c4 7 14 10 26 10" stroke-width="1.4" opacity=".5"/>
+    <ellipse cx="30" cy="60" rx="5" ry="3" fill="var(--accent)" stroke="none" opacity=".22"/>
+    <ellipse cx="70" cy="60" rx="5" ry="3" fill="var(--accent)" stroke="none" opacity=".22"/>
+    <g stroke-width="2.6">${eyes}</g><path d="${mouth}" stroke-width="2.4"${mood === "joy" ? ' fill="var(--ink)"' : ""}/>
+  </svg>`;
+}
+const HERO = {
+  calm:["Respira. Sei qui.", "Come ti senti in questo momento?"],
+  joy:["Che bello sentirti così.", "Goditi questo momento."],
+  anger:["La rabbia passa. Respiriamo?", "Un respiro 4·7·8 può aiutare."],
+  sad:["Va bene sentirsi così.", "Sii gentile con te, oggi."],
+  fear:["Sei al sicuro, adesso.", "Prova il 5·4·3·2·1 per tornare qui."],
+  disgust:["Notalo, senza giudicarlo.", "È un'emozione, non un verdetto."]
+};
+
+/* ============ Navigazione ============ */
+// stack[0] è sempre la home. Ogni schermata in più = una voce di cronologia.
+let stack = [{ n:"oggi" }];
+const TABS = [
+  ["oggi","Oggi",'<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="1.5"/>'],
+  ["pratica","Pratica",'<path d="M4 10c3-3 5 3 8 0s5-3 8 0M4 15c3-3 5 3 8 0s5-3 8 0"/>'],
+  ["diario","Diario",'<path d="M6 3h10l3 3v15H6z"/><path d="M9 9h7M9 13h7M9 17h4"/>'],
+  ["quesiti","Quesiti",'<path d="M9.2 9a2.9 2.9 0 1 1 4 2.7c-.7.3-1.2.9-1.2 1.7V14"/><circle cx="12" cy="17.4" r=".5"/><circle cx="12" cy="12" r="9"/>'],
+  ["note","Note",'<path d="M5 4.5C7.5 3.5 10 3.8 12 5.5v14c-2-1.7-4.5-2-7-1z"/><path d="M19 4.5c-2.5-1-5-.7-7 1v14c2-1.7 4.5-2 7-1z"/>']
+];
+function screen(n, args={}){            // apre una schermata sopra le altre
+  stack.push({ n, args });
+  history.pushState({ d: stack.length - 1 }, "");
+  render();
+}
+function tab(n){                         // i tab non accumulano cronologia
+  if (n === "oggi"){ if (stack.length > 1) history.go(-(stack.length - 1)); else render(); return; }
+  if (stack.length === 1){ stack.push({ n }); history.pushState({ d:1 }, ""); }
+  else { stack.length = 2; stack[1] = { n }; history.replaceState({ d:1 }, ""); }
+  render();
+}
+function back(){ history.back(); }
+addEventListener("popstate", e => {
+  const d = (e.state && e.state.d) || 0;
+  stack.length = Math.min(stack.length, d + 1);
+  render();
+});
+
+const VIEWS = {};
+let cleanup = null;
+function render(){
+  if (cleanup){ try { cleanup(); } catch(e){} cleanup = null; }
+  const cur = stack[stack.length - 1];
+  const isTab = TABS.some(t => t[0] === cur.n) && stack.length <= 2;
+  document.body.classList.toggle("nonav", !isTab);
+  $("#tabs").innerHTML = isTab ? TABS.map(([k,l,ic]) => `<button data-tab="${k}" class="${k === cur.n ? "on" : ""}" aria-label="${l}"><svg viewBox="0 0 24 24">${ic}</svg>${l}</button>`).join("") : "";
+  const old = $("#app"), app = old.cloneNode(false);   // elemento nuovo: niente listener vecchi
+  old.replaceWith(app);
+  app.className = "fadein";
+  VIEWS[cur.n](app, cur.args || {});
+  window.scrollTo(0, 0);
+}
+$("#tabs").addEventListener("click", e => { const b = e.target.closest("[data-tab]"); if (b) tab(b.dataset.tab); });
+function backBar(label, right=""){ return `<div class="back"><button data-back aria-label="Indietro">← ${esc(label)}</button>${right}</div>`; }
+document.addEventListener("click", e => { if (e.target.closest("[data-back]")) back(); });
+
+/* ============ Diario: blocco riutilizzabile ============ */
+function diaryBlock(k, notes){
+  const d = getDay(k) || { mood:{m:[],p:[],s:[]}, notes:{m:"",p:"",s:""} };
+  const now = k === today() ? slotNow() : null;
+  return SLOTS.map(s => `<div class="row">
+    <div class="when${now === s.k ? " now" : ""}"><b>${s.n}</b><span>${s.h}</span></div>
+    <div style="min-width:0">
+      <div class="emos">${EMO.map(e => `<button class="emo${d.mood[s.k]?.includes(e.k) ? " on" : ""}" style="--c:var(--${e.k})" data-emo="${e.k}" data-slot="${s.k}" data-day="${k}" aria-pressed="${d.mood[s.k]?.includes(e.k)}"><i></i>${e.n}</button>`).join("")}</div>
+      ${notes ? `<textarea class="note" rows="1" data-note="${s.k}" data-day="${k}" placeholder="Una nota, se vuoi…">${esc(d.notes[s.k])}</textarea>` : ""}
+    </div></div>`).join("");
+}
+function bindDiary(root, onChange){
+  root.addEventListener("click", e => {
+    const b = e.target.closest("[data-emo]"); if (!b) return;
+    const d = getDay(b.dataset.day, true), a = d.mood[b.dataset.slot];
+    const i = a.indexOf(b.dataset.emo);
+    if (i >= 0) a.splice(i, 1); else a.push(b.dataset.emo);
+    save();
+    b.classList.toggle("on", i < 0); b.setAttribute("aria-pressed", i < 0);
+    onChange && onChange();
+  });
+  root.addEventListener("input", e => {
+    const t = e.target.closest("[data-note]"); if (!t) return;
+    getDay(t.dataset.day, true).notes[t.dataset.note] = t.value; save();
+    t.style.height = "auto"; t.style.height = t.scrollHeight + "px";
+  });
+  root.querySelectorAll("[data-note]").forEach(t => { t.style.height = "auto"; t.style.height = t.scrollHeight + "px"; });
+}
+
+/* ============ Oggi ============ */
+function dailyQuestion(){
+  if (!S.questions.length) return null;
+  const n = Math.floor(fromKey(today()).getTime() / 864e5);
+  const i = ((n % S.questions.length) + S.questions.length) % S.questions.length;
+  return { q:S.questions[i], i };
+}
+function dailyMed(){
+  const n = Math.floor(fromKey(today()).getTime() / 864e5);
+  const pool = MED.filter(m => m.id !== "m-libera");
+  return pool[((n % pool.length) + pool.length) % pool.length];
+}
+VIEWS.oggi = app => {
+  const k = today(), b = doneToday("b"), m = doneToday("m");
+  const br = exById(S.lastBreath) || BREATH[0], md = dailyMed();
+  const dq = dailyQuestion(), dn = dailyNote();
+  const doneTxt = list => list.length ? `<span class="done">● fatto alle ${list[list.length-1].t}</span>` : `<span class="meta">da fare</span>`;
+  const mood = moodOf(k);
+  app.innerHTML = `
+    <header class="top">
+      <div><div class="label">${fmtDate(k, { weekday:"long" })}</div><h1>${fmtDate(k, { day:"numeric", month:"long" })}</h1></div>
+      <button class="hanko" data-go="impostazioni" aria-label="Impostazioni">心</button>
+    </header>
+    <div class="hero" id="hero"></div>
+    <h2><span>Pratica di oggi</span><span class="label">${(b.length ? 1 : 0) + (m.length ? 1 : 0)} di 2</span></h2>
+    <div class="grid2">
+      <button class="card pcard" data-play="${br.id}">${enso(44,5)}<b>${esc(br.name)}</b><span class="meta">${Math.round(cycleSecs(br) * br.cycles / 60)} min</span>${doneTxt(b)}</button>
+      <button class="card pcard" data-play="${md.id}">${medIcon}<b>${esc(md.name)}</b><span class="meta">${esc(md.tech)} · ${md.min} min</span>${doneTxt(m)}</button>
+    </div>
+    <h2><span>Diario del mood</span><button data-tab2="diario">Calendario →</button></h2>
+    <div class="card" id="diary">${diaryBlock(k, false)}</div>
+    <h2><span>Quesito</span><button data-tab2="quesiti">Tutti →</button></h2>
+    ${dq ? `<button class="card q" data-q="${dq.q.id}">
+      <div class="num">${pad(dq.i + 1)} / ${pad(S.questions.length)}</div>
+      <p>${esc(dq.q.text)}</p>
+      <span class="btn ghost">${dq.q.answers.some(a => a.date === k) ? "Rileggi la risposta" : "Scrivi la risposta"}</span></button>`
+      : `<div class="card empty">Nessun quesito. Aggiungine uno dalla sezione Quesiti.</div>`}
+    ${dn ? `<h2><span>Da ricordare</span><button data-tab2="note">Note →</button></h2>
+    <button class="card ncard" data-note-id="${dn.id}"><p>${esc(dn.text)}</p>${dn.src ? `<small>— ${esc(dn.src)}${dn.page ? `, p. ${esc(dn.page)}` : ""}</small>` : ""}</button>` : ""}`;
+  const hero = () => {
+    const md = moodOf(k), [t, s] = HERO[md];
+    $("#hero").innerHTML = `${mascot(md, 72)}<p>${t}<small>${s}</small></p>`;
+  };
+  hero();
+  bindDiary($("#diary"), hero);
+  app.addEventListener("click", e => {
+    const t = e.target.closest("[data-play],[data-q],[data-go],[data-tab2],[data-note-id]"); if (!t) return;
+    if (t.dataset.noteId) screen("nota", { id:t.dataset.noteId });
+    else if (t.dataset.play) screen("player", { id:t.dataset.play });
+    else if (t.dataset.q) screen("quesito", { id:t.dataset.q });
+    else if (t.dataset.go) screen(t.dataset.go);
+    else tab(t.dataset.tab2);
+  });
+};
+
+/* ============ Pratica ============ */
+const cycleSecs = ex => ex.phases.reduce((a, p) => a + p[1], 0);
+VIEWS.pratica = app => {
+  const st = streak(), d = getDay(today());
+  const did = id => d?.done.some(x => x.id === id);
+  const item = (ex, meta) => `<button class="item" data-play="${ex.id}">
+      <div class="t"><b>${esc(ex.name)}</b><small>${ex.tech ? `<span style="color:var(--accent)">${esc(ex.tech)}</span> · ` : ""}${esc(ex.desc)} · ${meta}</small></div>
+      ${did(ex.id) ? `<span class="chk">● oggi</span>` : `<span class="arrow">→</span>`}</button>`;
+  app.innerHTML = `
+    <header class="top"><div><div class="label">Ogni giorno</div><h1>Pratica</h1></div></header>
+    <p class="muted" style="margin:6px 0 0">${st ? `<span class="serif" style="color:var(--accent);font-size:18px">${st}</span> ${st === 1 ? "giorno" : "giorni di fila"} di pratica.` : "Inizia oggi: anche tre minuti contano."}</p>
+    <h2><span>Respirazione</span></h2>
+    <div class="card list">${BREATH.map(b => item(b, `${Math.round(cycleSecs(b) * b.cycles / 60)} min`)).join("")}</div>
+    <h2><span>Meditazione</span></h2>
+    <div class="card list">${MED.map(m => item(m, `${m.min} min`)).join("")}</div>`;
+  app.addEventListener("click", e => { const t = e.target.closest("[data-play]"); if (t) screen("player", { id:t.dataset.play }); });
+};
+
+/* ============ Suono ============ */
+let actx = null;
+function bell(strong=true){
+  if (!S.sound) return;
+  try {
+    actx ||= new (window.AudioContext || window.webkitAudioContext)();
+    if (actx.state === "suspended") actx.resume();
+    const t = actx.currentTime;
+    [[432,1],[864,.35],[1296,.15]].forEach(([f,g]) => {
+      const o = actx.createOscillator(), v = actx.createGain();
+      o.type = "sine"; o.frequency.value = f;
+      v.gain.setValueAtTime(0, t); v.gain.linearRampToValueAtTime(g * (strong ? .25 : .1), t + .02);
+      v.gain.exponentialRampToValueAtTime(.0001, t + (strong ? 4 : 2));
+      o.connect(v).connect(actx.destination); o.start(t); o.stop(t + 4.2);
+    });
+  } catch(e){}
+}
+let wakeLock = null;
+async function keepAwake(on){
+  try {
+    if (on && "wakeLock" in navigator) wakeLock = await navigator.wakeLock.request("screen");
+    else if (!on && wakeLock){ await wakeLock.release(); wakeLock = null; }
+  } catch(e){}
+}
+
+/* ============ Player ============ */
+function markDone(id, secs){
+  const d = getDay(today(), true), now = new Date();
+  d.done.push({ id, t:`${now.getHours()}:${pad(now.getMinutes())}`, s:Math.round(secs) });
+  if (isBreath(id)) S.lastBreath = id;
+  save();
+}
+VIEWS.player = (app, { id }) => {
+  const ex = exById(id);
+  if (!ex){ app.innerHTML = backBar("Indietro") + `<p class="empty">Esercizio non trovato.</p>`; return; }
+  const breath = isBreath(id);
+  let amount = breath ? ex.cycles : ex.min;
+  let timer = null, running = false, started = false, finished = false;
+  let elapsed = 0;                 // secondi trascorsi
+  let total = 0;
+  // stato respiro
+  let cyc = 0, ph = 0, left = 0;
+  // stato meditazione
+  let stepI = -1;
+
+  app.innerHTML = `${backBar(breath ? "Respiro" : "Meditazione", breath ? `<span class="label">${ex.phases.map(p => p[1]).join(" · ")}</span>` : "")}
+    <div class="player" id="pl">
+      ${ex.tech ? `<div class="label" style="color:var(--accent);margin-bottom:6px">${esc(ex.tech)}</div>` : ""}<h1>${esc(ex.name)}</h1><p class="sub">${esc(ex.desc)}</p>
+      <div class="stage${breath ? "" : " slow"}" id="stage">${enso(280, 20, "ens")}
+        <div id="center"></div></div>
+      <div id="below"></div>
+      <div class="actions" id="actions"></div>
+    </div>`;
+  const ens = $("#stage svg.ens"), center = $("#center"), below = $("#below"), actions = $("#actions");
+  if (!breath) ens.style.animationPlayState = "paused";
+
+  function setup(){
+    total = breath ? cycleSecs(ex) * amount : amount * 60;
+    center.innerHTML = breath ? `<div class="phase">Pronto</div><div class="count">${mmss(total)}</div>` : `<div class="timer">${mmss(total)}</div>`;
+    below.innerHTML = `<div class="stepper">
+        <button data-a="-" aria-label="Meno">−</button>
+        <span>${breath ? `${amount} cicli · ${mmss(total)}` : `${amount} minuti`}</span>
+        <button data-a="+" aria-label="Più">+</button></div>
+      ${breath ? `<div class="steps">${ex.phases.map(p => `<div><b>${p[1]}</b>${p[0].toLowerCase()}</div>`).join("")}</div>` : ""}`;
+    actions.innerHTML = `<button class="btn" data-a="start">Inizia</button>`;
+  }
+  function setScale(target, secs){
+    ens.style.transitionDuration = secs + "s";
+    ens.style.transform = `scale(${.72 + .28 * target})`;
+  }
+  function freeze(){
+    const cs = getComputedStyle(ens).transform;
+    ens.style.transitionDuration = "0s"; ens.style.transform = cs === "none" ? "" : cs;
+  }
+  function breathPhase(){
+    const [name, secs, target, hint] = ex.phases[ph];
+    left = secs;
+    center.innerHTML = `<div class="phase">${name}</div><div class="count">${left}</div>`;
+    below.innerHTML = `<div class="steps">${ex.phases.map((p, i) => `<div class="${i === ph ? "cur" : ""}"><b>${p[1]}</b>${p[0].toLowerCase()}</div>`).join("")}</div>
+      <div class="label" style="margin-bottom:4px">Ciclo ${cyc + 1} di ${amount}</div><div class="muted" style="font-size:13px;min-height:1.6em">${esc(hint)}</div>`;
+    requestAnimationFrame(() => setScale(target, secs));
+    navigator.vibrate?.(20);
+  }
+  function medStep(){
+    const frac = elapsed / total;
+    let i = 0; ex.steps.forEach((s, j) => { if (frac >= s[0]) i = j; });
+    if (i !== stepI){
+      stepI = i;
+      const g = $("#guide");
+      if (g){ g.style.opacity = 0; setTimeout(() => { g.textContent = ex.steps[i][1]; g.style.opacity = 1; }, 400); }
+    }
+    $("#center").innerHTML = `<div class="timer">${mmss(Math.max(0, total - elapsed))}</div>`;
+  }
+  function tick(){
+    elapsed++;
+    if (breath){
+      left--;
+      if (left <= 0){
+        ph++;
+        if (ph >= ex.phases.length){ ph = 0; cyc++; }
+        if (cyc >= amount) return finish();
+        breathPhase();
+      } else $(".count", center).textContent = left;
+    } else {
+      if (elapsed >= total) return finish();
+      medStep();
+    }
+  }
+  function play(){
+    running = true;
+    if (!breath) ens.style.animationPlayState = "running";
+    else if (started){ const [, secs, target] = ex.phases[ph]; requestAnimationFrame(() => setScale(target, left)); }
+    timer = setInterval(tick, 1000);
+    keepAwake(true);
+    actions.innerHTML = `<button class="btn" data-a="pause">Pausa</button><button class="btn quiet" data-a="end">Termina</button>`;
+  }
+  function pause(){
+    running = false; clearInterval(timer);
+    if (breath) freeze(); else ens.style.animationPlayState = "paused";
+    keepAwake(false);
+    actions.innerHTML = `<button class="btn" data-a="resume">Riprendi</button><button class="btn quiet" data-a="end">Termina</button>`;
+  }
+  function start(){
+    started = true; elapsed = 0; bell(true);
+    if (breath){ cyc = 0; ph = 0; breathPhase(); }
+    else { below.innerHTML = `<p class="guide" id="guide"></p>`; stepI = -1; medStep(); }
+    play();
+  }
+  function finish(early){
+    clearInterval(timer); running = false; finished = true; keepAwake(false);
+    if (!early || elapsed >= 60) markDone(id, elapsed);
+    bell(true);
+    const counted = !early || elapsed >= 60;
+    ens.style.animationPlayState = "paused";
+    if (breath) setScale(0, 1.5);
+    const k = today(), s = slotNow();
+    center.innerHTML = `<div class="phase">${counted ? "Fatto" : "Fermato"}</div><div class="count">${mmss(elapsed)}</div>`;
+    below.innerHTML = `<div class="hero" style="justify-content:center;margin:0 0 10px">${mascot(counted ? "joy" : "calm", 60)}<p style="text-align:left">${counted ? "Ben fatto." : "Va bene così."}<small>Come ti senti adesso?</small></p></div>
+      <div class="card" id="after" style="text-align:left;margin-bottom:16px">${diaryBlock(k, false).split('<div class="row">').filter(Boolean).map(r => '<div class="row">' + r).find(r => r.includes(`data-slot="${s}"`))}</div>`;
+    bindDiary($("#after"));
+    actions.innerHTML = `<button class="btn" data-back>Fine</button>`;
+  }
+  $("#pl").addEventListener("click", e => {
+    const a = e.target.closest("[data-a]")?.dataset.a; if (!a) return;
+    if (a === "-" || a === "+"){
+      const step = breath ? 1 : 5, lo = breath ? ex.min : 5, hi = breath ? ex.max : 60;
+      amount = Math.min(hi, Math.max(lo, amount + (a === "+" ? step : -step))); setup();
+    }
+    else if (a === "start") start();
+    else if (a === "pause") pause();
+    else if (a === "resume") play();
+    else if (a === "end") finish(true);
+  });
+  setup();
+  cleanup = () => { clearInterval(timer); keepAwake(false); };
+};
+
+/* ============ Diario ============ */
+let calMonth = null, weekOff = 0, focusEmo = null;
+const SHAPES = { joy:"circle", anger:"square", sad:"triangle", fear:"diamond", disgust:"plus" };
+function shape(k, x, y, r=4.5, extra=""){
+  const s = SHAPES[k], st = `fill="var(--${k})" stroke="var(--card)" stroke-width="2" paint-order="stroke" ${extra}`;
+  if (s === "circle") return `<circle cx="${x}" cy="${y}" r="${r}" ${st}/>`;
+  if (s === "square") return `<rect x="${x-r+.5}" y="${y-r+.5}" width="${2*r-1}" height="${2*r-1}" rx="1" ${st}/>`;
+  if (s === "triangle") return `<path d="M${x} ${y-r-.5}L${x+r+.5} ${y+r-.5}H${x-r-.5}Z" ${st}/>`;
+  if (s === "diamond") return `<path d="M${x} ${y-r-1}L${x+r+1} ${y}L${x} ${y+r+1}L${x-r-1} ${y}Z" ${st}/>`;
+  const w = r*.75; return `<path d="M${x-w/2} ${y-r}h${w}v${r-w/2}h${r-w/2}v${w}h${-(r-w/2)}v${r-w/2}h${-w}v${-(r-w/2)}h${-(r-w/2)}v${-w}h${r-w/2}z" ${st}/>`;
+}
+const shapeIcon = (k, size=12) => `<svg width="${size}" height="${size}" viewBox="0 0 12 12" aria-hidden="true" style="flex:none">${shape(k, 6, 6, 4)}</svg>`;
+function weekData(off){
+  const now = new Date(), start = new Date(now.getFullYear(), now.getMonth(), now.getDate() - ((now.getDay() + 6) % 7) + off * 7);
+  const tk = today();
+  return Array.from({ length:7 }, (_, i) => {
+    const d = new Date(start); d.setDate(start.getDate() + i);
+    const k = dkey(d), day = getDay(k), v = {};
+    EMO.forEach(e => v[e.k] = day ? SLOTS.filter(s => day.mood[s.k].includes(e.k)).length : 0);
+    return { k, d, v, fut:k > tk, done:day?.done.length || 0 };
+  });
+}
+function lineChart(W){
+  const H = 200, L = 26, R = 12, T = 14, B = 34, pw = W - L - R, ph = H - T - B;
+  const X = i => L + i * pw / 6, Y = v => T + ph * (1 - v / 3);
+  const last = W_DATA.findLastIndex(d => !d.fut);
+  let g = "";
+  for (let v = 0; v <= 3; v++) g += `<line x1="${L}" x2="${W - R}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)" stroke-width="1" ${v ? 'stroke-dasharray="2 4"' : ""}/><text x="${L - 8}" y="${Y(v) + 4}" text-anchor="end" font-size="11" fill="var(--muted)">${v}</text>`;
+  W_DATA.forEach((d, i) => g += `<text x="${X(i)}" y="${H - 16}" text-anchor="middle" font-size="11" fill="${d.k === today() ? "var(--ink)" : "var(--muted)"}" ${d.k === today() ? 'font-weight="600"' : ""}>${"LMMGVSD"[i]}</text><text x="${X(i)}" y="${H - 3}" text-anchor="middle" font-size="10" fill="var(--muted)">${d.d.getDate()}</text>`);
+  let lines = "";
+  if (last >= 0) EMO.slice().sort((a, b) => (a.k === focusEmo) - (b.k === focusEmo)).forEach(e => {
+    const op = focusEmo && focusEmo !== e.k ? .12 : 1;
+    const pts = W_DATA.slice(0, last + 1).map((d, i) => [X(i), Y(d.v[e.k])]);
+    lines += `<g opacity="${op}" data-series="${e.k}"><path d="M${pts.map(p => p.join(" ")).join("L")}" fill="none" stroke="var(--${e.k})" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+      ${pts.map((p, i) => W_DATA[i].v[e.k] ? shape(e.k, p[0], p[1]) : "").join("")}</g>`;
+  });
+  const hits = W_DATA.map((d, i) => d.fut ? "" : `<rect x="${X(i) - pw / 12}" y="${T - 10}" width="${pw / 6}" height="${ph + 20}" fill="transparent" data-i="${i}"/>`).join("");
+  return `<svg viewBox="0 0 ${W} ${H}" width="100%" style="display:block;overflow:visible" role="img" aria-label="Andamento delle emozioni nella settimana">
+    ${g}<line id="xh" x1="0" x2="0" y1="${T - 6}" y2="${T + ph}" stroke="var(--muted)" stroke-width="1" opacity="0"/>${lines}${hits}</svg>`;
+}
+let W_DATA = [];
+VIEWS.diario = app => {
+  const now = new Date();
+  calMonth ||= new Date(now.getFullYear(), now.getMonth(), 1);
+  const y = calMonth.getFullYear(), m = calMonth.getMonth();
+  const first = (new Date(y, m, 1).getDay() + 6) % 7, days = new Date(y, m + 1, 0).getDate();
+  const tk = today();
+  W_DATA = weekData(weekOff);
+  const tot = Object.fromEntries(EMO.map(e => [e.k, W_DATA.reduce((a, d) => a + d.v[e.k], 0)]));
+  const top = EMO.slice().sort((a, b) => tot[b.k] - tot[a.k])[0];
+  const any = Object.values(tot).some(Boolean);
+  const pr = W_DATA.filter(d => d.done).length;
+  const wl = `${W_DATA[0].d.getDate()} ${W_DATA[0].d.toLocaleDateString("it-IT", { month:"short" })} – ${W_DATA[6].d.getDate()} ${W_DATA[6].d.toLocaleDateString("it-IT", { month:"short" })}`;
+
+  let cells = ["L","M","M","G","V","S","D"].map(d => `<div class="dow">${d}</div>`).join("");
+  for (let i = 0; i < first; i++) cells += "<div></div>";
+  for (let d = 1; d <= days; d++){
+    const k = `${y}-${pad(m+1)}-${pad(d)}`, day = getDay(k);
+    const emos = day ? [...new Set([...day.mood.m, ...day.mood.p, ...day.mood.s])] : [];
+    const has = emos.length || day?.done.length || Object.values(day?.notes || {}).some(Boolean);
+    const fut = k > tk;
+    cells += `<button class="day${has ? " has" : ""}${k === tk ? " today" : ""}${fut ? " future" : ""}" ${fut ? "disabled" : `data-day="${k}"`} aria-label="${d}">
+      ${d}<span class="dots">${emos.map(e => `<i style="--c:var(--${e})"></i>`).join("")}</span>${day?.done.length ? `<span class="pr">●</span>` : ""}</button>`;
+  }
+  app.innerHTML = `
+    <header class="top"><div><div class="label">Le tue emozioni</div><h1>Diario</h1></div></header>
+    <div class="cal-head"><button data-w="-1" aria-label="Settimana precedente">‹</button>
+      <div style="text-align:center"><b style="font-size:18px">${weekOff === 0 ? "Questa settimana" : weekOff === -1 ? "Settimana scorsa" : "Settimana"}</b><div class="label" style="letter-spacing:.08em">${wl}</div></div>
+      <button data-w="1" aria-label="Settimana successiva" ${weekOff === 0 ? "disabled style='opacity:.3'" : ""}>›</button></div>
+    <div class="card">
+      <p class="serif" style="font-size:17px;line-height:1.45;margin-bottom:4px">${any ? `Più presente: <span style="white-space:nowrap">${shapeIcon(top.k)} ${top.n}</span>, in ${tot[top.k]} ${tot[top.k] === 1 ? "momento" : "momenti"}.` : "Ancora nessuna emozione segnata in questa settimana."}</p>
+      <p class="muted" style="font-size:12px;margin-bottom:12px">Andamento: in quante fasce del giorno (mattina, pomeriggio, sera) l'hai provata. Tocca un giorno per i dettagli, una voce della legenda per isolarla.</p>
+      <div class="legend" id="legend">${EMO.map(e => `<button class="lg${focusEmo === e.k ? " on" : ""}${focusEmo && focusEmo !== e.k ? " off" : ""}" data-f="${e.k}">${shapeIcon(e.k)}${e.n}</button>`).join("")}</div>
+      <div class="chart" id="chart">${lineChart(330)}<div class="tip" id="tip" hidden></div></div>
+    </div>
+    <h2><span>Per emozione</span><span class="label">${pr} ${pr === 1 ? "giorno" : "giorni"} di pratica</span></h2>
+    <div class="card sm">${EMO.map(e => `<div class="smr${focusEmo && focusEmo !== e.k ? " off" : ""}" style="--c:var(--${e.k})">
+        <span class="smn">${shapeIcon(e.k)}${e.n}</span>
+        <span class="smb">${W_DATA.map(d => `<i title="${d.d.getDate()}: ${d.v[e.k]}" style="height:${d.fut ? 0 : Math.max(d.v[e.k] / 3 * 100, 0)}%" class="${d.v[e.k] ? "" : "z"}${d.fut ? " f" : ""}"></i>`).join("")}</span>
+        <span class="smt">${tot[e.k]}</span></div>`).join("")}
+      <div class="smr smx"><span class="smn"></span><span class="smb">${W_DATA.map((d, i) => `<b>${"LMMGVSD"[i]}</b>`).join("")}</span><span class="smt"></span></div>
+    </div>
+    <h2><span>Calendario</span></h2>
+    <div class="cal-head" style="margin-top:0"><button data-m="-1" aria-label="Mese precedente">‹</button>
+      <b>${calMonth.toLocaleDateString("it-IT", { month:"long", year:"numeric" })}</b>
+      <button data-m="1" aria-label="Mese successivo" ${y === now.getFullYear() && m === now.getMonth() ? "disabled style='opacity:.3'" : ""}>›</button></div>
+    <div class="cal">${cells}</div>
+    <p class="muted" style="font-size:12px;margin-top:10px">Tocca un giorno per vederlo o modificarlo. <span style="color:var(--accent)">●</span> = pratica fatta.</p>`;
+
+  // tooltip con linea verticale
+  const chart = $("#chart"), tip = $("#tip"), xh = $("#xh", chart), svg = $("svg", chart);
+  let pinned = -1;
+  function show(i){
+    const d = W_DATA[i]; if (!d || d.fut) return hide();
+    const r = svg.getBoundingClientRect(), sx = r.width / 330;
+    const x = (26 + i * (330 - 38) / 6);
+    xh.setAttribute("x1", x); xh.setAttribute("x2", x); xh.setAttribute("opacity", ".6");
+    tip.innerHTML = `<div class="label" style="margin-bottom:4px">${fmtDate(d.k, { weekday:"short", day:"numeric", month:"short" })}</div>` +
+      EMO.map(e => `<div class="tr${focusEmo && focusEmo !== e.k ? " off" : ""}">${shapeIcon(e.k, 10)}<span>${e.n}</span><b>${d.v[e.k]}</b></div>`).join("") +
+      `<button class="tipgo" data-day="${d.k}">Apri il giorno →</button>`;
+    tip.hidden = false;
+    const tw = tip.offsetWidth, px = x * sx;
+    tip.style.left = Math.min(Math.max(0, px < r.width / 2 ? px + 12 : px - tw - 12), r.width - tw) + "px";
+  }
+  function hide(){ tip.hidden = true; xh.setAttribute("opacity", "0"); pinned = -1; }
+  chart.addEventListener("pointermove", e => { if (e.pointerType === "mouse"){ const h = e.target.closest("[data-i]"); if (h) show(+h.dataset.i); } });
+  chart.addEventListener("pointerleave", e => { if (e.pointerType === "mouse" && pinned < 0) hide(); });
+  chart.addEventListener("click", e => {
+    const h = e.target.closest("[data-i]");
+    if (h){ const i = +h.dataset.i; if (pinned === i) hide(); else { show(i); pinned = i; } }
+  });
+
+  app.addEventListener("click", e => {
+    const t = e.target.closest("[data-m],[data-day],[data-w],[data-f]"); if (!t) return;
+    if (t.dataset.m){ calMonth = new Date(y, m + Number(t.dataset.m), 1); render(); }
+    else if (t.dataset.w){ weekOff = Math.min(0, weekOff + Number(t.dataset.w)); render(); }
+    else if (t.dataset.f){ focusEmo = focusEmo === t.dataset.f ? null : t.dataset.f; const sy = scrollY; render(); scrollTo(0, sy); }
+    else screen("giorno", { k:t.dataset.day });
+  });
+};
+VIEWS.giorno = (app, { k }) => {
+  const d = getDay(k);
+  const done = d?.done || [];
+  app.innerHTML = `${backBar("Diario")}
+    <header class="top"><div><div class="label">${fmtDate(k, { weekday:"long", year:"numeric" })}</div><h1>${fmtDate(k, { day:"numeric", month:"long" })}</h1></div></header>
+    <div class="hero" id="hero"></div>
+    <div class="card" id="diary">${diaryBlock(k, true)}</div>
+    <h2><span>Pratica</span></h2>
+    <div class="card">${done.length ? `<div class="list">${done.map(x => `<div class="item"><div class="t"><b>${esc(exById(x.id)?.name || x.id)}</b><small>alle ${x.t} · ${mmss(x.s || 0)}</small></div></div>`).join("")}</div>` : `<p class="muted">Nessuna pratica registrata.</p>`}</div>`;
+  const hero = () => { const md = moodOf(k); $("#hero").innerHTML = `${mascot(md, 64)}<p>${md === "calm" ? "Com'è andata?" : EMO.find(e => e.k === md).n}<small>${k === today() ? "Oggi" : "Puoi ancora aggiungere o correggere."}</small></p>`; };
+  hero();
+  bindDiary($("#diary"), hero);
+};
+
+/* ============ Quesiti ============ */
+VIEWS.quesiti = app => {
+  app.innerHTML = `
+    <header class="top"><div><div class="label">Domande da pormi</div><h1>Quesiti</h1></div></header>
+    <div class="card list" style="margin-top:16px">${S.questions.length ? S.questions.map((q, i) => `<button class="item" data-q="${q.id}">
+      <span class="num" style="align-self:flex-start;padding-top:3px">${pad(i + 1)}</span>
+      <div class="t"><b style="font-weight:400">${esc(q.text)}</b><small>${q.answers.length ? `${q.answers.length} ${q.answers.length === 1 ? "risposta" : "risposte"} · ultima ${fmtDate(q.answers[q.answers.length-1].date, { day:"numeric", month:"short" })}` : "ancora nessuna risposta"}</small></div></button>`).join("")
+      : `<p class="empty">Nessun quesito.</p>`}</div>
+    <h2><span>Nuovo quesito</span></h2>
+    <div class="stack"><textarea class="input" id="newq" rows="2" placeholder="Es. Che cosa mi fa sentire vivo?"></textarea>
+    <button class="btn" id="addq">Aggiungi</button></div>`;
+  app.addEventListener("click", e => {
+    const t = e.target.closest("[data-q]"); if (t) return screen("quesito", { id:t.dataset.q });
+    if (e.target.closest("#addq")){
+      const v = $("#newq").value.trim(); if (!v) return $("#newq").focus();
+      S.questions.push({ id:uid(), text:v, answers:[] }); save(); render();
+    }
+  });
+};
+VIEWS.quesito = (app, { id }) => {
+  const q = S.questions.find(x => x.id === id);
+  if (!q){ app.innerHTML = backBar("Quesiti") + `<p class="empty">Questo quesito non esiste più.</p>`; return; }
+  const i = S.questions.indexOf(q), k = today();
+  let mine = q.answers.find(a => a.date === k);
+  const past = q.answers.filter(a => a.date !== k).slice().reverse();
+  app.innerHTML = `${backBar("Quesiti", `<button class="label" id="edit" style="padding:8px 0">Modifica</button>`)}
+    <div class="num">${pad(i + 1)} / ${pad(S.questions.length)}</div>
+    <div id="qbox"><p class="qtitle">${esc(q.text)}</p></div>
+    <div class="label" style="margin-bottom:8px">La risposta di oggi · ${fmtDate(k, { day:"numeric", month:"long" })}</div>
+    <textarea class="answer" id="ans" placeholder="Scrivi senza giudicarti…">${esc(mine?.text || "")}</textarea>
+    <div class="saved" id="saved">${mine ? "Salvato" : ""}</div>
+    <h2><span>Risposte passate</span><span class="label">${past.length}</span></h2>
+    ${past.length ? past.map(a => `<div class="past"><div class="label">${fmtDate(a.date, { weekday:"short", day:"numeric", month:"long", year:"numeric" })}</div><p>${esc(a.text)}</p></div>`).join("") : `<p class="muted">Qui ritroverai le risposte dei giorni passati, per vedere come cambiano.</p>`}`;
+  let tmr;
+  $("#ans").addEventListener("input", e => {
+    const v = e.target.value;
+    if (!mine){ mine = { date:k, text:"" }; q.answers.push(mine); }
+    mine.text = v;
+    if (!v.trim()){ q.answers.splice(q.answers.indexOf(mine), 1); mine = null; }
+    clearTimeout(tmr); tmr = setTimeout(() => { save(); $("#saved").textContent = mine ? "Salvato" : ""; }, 300);
+  });
+  cleanup = () => { clearTimeout(tmr); save(); };
+  $("#edit").addEventListener("click", () => {
+    $("#qbox").innerHTML = `<div class="stack" style="margin:10px 0 22px"><textarea class="input" id="qt" rows="3">${esc(q.text)}</textarea>
+      <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn" id="qsave">Salva</button><button class="btn ghost" id="qdel">Elimina</button></div></div>`;
+    $("#qsave").onclick = () => { const v = $("#qt").value.trim(); if (v){ q.text = v; save(); } render(); };
+    $("#qdel").onclick = () => {
+      if (!confirm(q.answers.length ? `Eliminare il quesito e le sue ${q.answers.length} risposte?` : "Eliminare questo quesito?")) return;
+      S.questions.splice(S.questions.indexOf(q), 1); save(); back();
+    };
+  });
+};
+
+/* ============ Note ============ */
+function dailyNote(){
+  const pool = S.notes.filter(n => n.pin).length ? S.notes.filter(n => n.pin) : S.notes;
+  if (!pool.length) return null;
+  const n = Math.floor(fromKey(today()).getTime() / 864e5);
+  return pool[((n % pool.length) + pool.length) % pool.length];
+}
+let noteFilter = "", noteSearch = "";
+VIEWS.note = app => {
+  const srcs = [...new Set(S.notes.map(n => n.src).filter(Boolean))];
+  if (noteFilter && !srcs.includes(noteFilter)) noteFilter = "";
+  app.innerHTML = `
+    <header class="top"><div><div class="label">Consigli da ricordare</div><h1>Note</h1></div></header>
+    <div class="stack" style="margin-top:14px">
+      <button class="btn wide" data-new>+ Nuova nota</button>
+      ${S.notes.length > 3 ? `<input class="input" id="nsearch" type="search" placeholder="Cerca nelle note…" value="${esc(noteSearch)}" style="font-family:var(--sans);font-size:15px">` : ""}
+    </div>
+    ${srcs.length ? `<div class="legend" style="margin-top:14px"><button class="lg${!noteFilter ? " on" : ""}" data-src="">Tutte</button>${srcs.map(x => `<button class="lg${noteFilter === x ? " on" : ""}" data-src="${esc(x)}">${esc(x)}</button>`).join("")}</div>` : ""}
+    <div id="nlist" class="stack" style="margin-top:14px"></div>`;
+  const list = () => {
+    const q = noteSearch.trim().toLowerCase();
+    const ns = S.notes.filter(n => (!noteFilter || n.src === noteFilter) && (!q || (n.text + " " + n.src).toLowerCase().includes(q)))
+      .sort((a, b) => (b.pin - a.pin) || (b.at - a.at));
+    $("#nlist").innerHTML = ns.length ? ns.map(n => `<button class="card ncard" data-note-id="${n.id}">
+        ${n.pin ? `<span class="pin">● in evidenza</span>` : ""}<p class="clamp">${esc(n.text)}</p>
+        <small>${n.src ? `${esc(n.src)}${n.page ? `, p. ${esc(n.page)}` : ""} · ` : ""}${fmtDate(dkey(new Date(n.at)), { day:"numeric", month:"short" })}</small></button>`).join("")
+      : `<p class="empty">${S.notes.length ? "Nessuna nota trovata." : "Qui puoi segnare i consigli del libro che stai leggendo, o qualsiasi cosa vuoi ricordare."}</p>`;
+  };
+  list();
+  $("#nsearch")?.addEventListener("input", e => { noteSearch = e.target.value; list(); });
+  app.addEventListener("click", e => {
+    const t = e.target.closest("[data-new],[data-src],[data-note-id]"); if (!t) return;
+    if (t.hasAttribute("data-new")) screen("nota", {});
+    else if (t.dataset.noteId) screen("nota", { id:t.dataset.noteId });
+    else { noteFilter = t.dataset.src; render(); }
+  });
+};
+VIEWS.nota = (app, { id }) => {
+  const n = S.notes.find(x => x.id === id);
+  if (id && !n){ app.innerHTML = backBar("Note") + `<p class="empty">Questa nota non esiste più.</p>`; return; }
+  const srcs = [...new Set(S.notes.map(x => x.src).filter(Boolean))];
+  const last = S.notes.slice().sort((a, b) => b.at - a.at)[0];
+  app.innerHTML = `${backBar("Note")}
+    <header class="top"><div><div class="label">${n ? fmtDate(dkey(new Date(n.at)), { day:"numeric", month:"long", year:"numeric" }) : "Nuova"}</div><h1>${n ? "Nota" : "Nuova nota"}</h1></div></header>
+    <div class="stack" style="margin-top:14px">
+      <textarea class="input" id="ntext" rows="6" placeholder="Il consiglio, una frase, un'idea da ricordare…">${esc(n?.text || "")}</textarea>
+      <div style="display:grid;grid-template-columns:1fr 84px;gap:10px">
+        <input class="input" id="nsrc" list="srcs" placeholder="Libro o fonte" value="${esc(n ? n.src : (noteFilter || last?.src || ""))}" style="font-size:15px">
+        <input class="input" id="npage" inputmode="numeric" placeholder="Pag." value="${esc(n?.page || "")}" style="font-size:15px">
+      </div>
+      <datalist id="srcs">${srcs.map(x => `<option value="${esc(x)}">`).join("")}</datalist>
+      <button class="toggle${n?.pin ? " on" : ""}" id="npin"><span><b class="serif">In evidenza</b><br><small class="muted">Compare per prima e nella home</small></span><span class="sw-t"></span></button>
+      <button class="btn" id="nsave">Salva</button>
+      ${n ? `<button class="btn quiet" id="ndel">Elimina nota</button>` : ""}
+    </div>`;
+  let pin = !!n?.pin;
+  $("#npin").onclick = () => { pin = !pin; $("#npin").classList.toggle("on", pin); };
+  $("#nsave").onclick = () => {
+    const text = $("#ntext").value.trim(); if (!text) return $("#ntext").focus();
+    const data = { text, src:$("#nsrc").value.trim(), page:$("#npage").value.trim(), pin };
+    if (n) Object.assign(n, data); else S.notes.push({ id:uid(), at:Date.now(), ...data });
+    save(); back();
+  };
+  if (n) $("#ndel").onclick = () => { if (confirm("Eliminare questa nota?")){ S.notes.splice(S.notes.indexOf(n), 1); save(); back(); } };
+  if (!n) setTimeout(() => $("#ntext").focus(), 50);
+};
+
+/* ============ Impostazioni ============ */
+function applyPalette(){
+  const p = PALETTES[S.palette] || PALETTES.washi;
+  Object.entries(p).forEach(([k, v]) => k.startsWith("--") && document.documentElement.style.setProperty(k, v));
+  $('meta[name="theme-color"]').setAttribute("content", p["--bg"]);
+  document.documentElement.style.colorScheme = S.palette === "sumi" ? "dark" : "light";
+}
+VIEWS.impostazioni = app => {
+  app.innerHTML = `${backBar("Oggi")}
+    <header class="top"><div><div class="label">PSYCO</div><h1>Impostazioni</h1></div><span class="hanko">心</span></header>
+    <h2><span>Palette</span></h2>
+    <div class="pal">${Object.entries(PALETTES).map(([k, p]) => `<button data-pal="${k}" class="${S.palette === k ? "on" : ""}" style="background:${p["--card"]};color:${p["--ink"]};border-color:${S.palette === k ? p["--ink"] : p["--line"]}">
+      <div class="sw"><i style="background:${p["--bg"]}"></i><i style="background:${p["--ink"]}"></i><i style="background:${p["--accent"]}"></i></div>
+      <b>${p.name}</b><div style="font-size:12px;color:${p["--muted"]}">${p.desc}</div></button>`).join("")}</div>
+    <h2><span>Pratica</span></h2>
+    <div class="card"><button class="toggle${S.sound ? " on" : ""}" id="snd"><span><b class="serif">Campana</b><br><small class="muted">Suona all'inizio e alla fine</small></span><span class="sw-t"></span></button></div>
+    <h2><span>I tuoi dati</span></h2>
+    <div class="card stack">
+      <p class="muted" style="font-size:13px">Tutto resta solo su questo telefono: niente account, niente server. Fai un backup ogni tanto.</p>
+      <button class="btn" id="exp">Esporta backup</button>
+      <label class="btn ghost" style="cursor:pointer">Importa backup<input type="file" id="imp" accept="application/json,.json" hidden></label>
+      <button class="btn quiet" id="wipe">Cancella tutti i dati</button>
+    </div>
+    <p class="muted" style="font-size:12px;text-align:center;margin-top:28px">PSYCO · uno strumento di supporto, non sostituisce la terapia.</p>`;
+  app.addEventListener("click", e => {
+    const p = e.target.closest("[data-pal]");
+    if (p){ S.palette = p.dataset.pal; save(); applyPalette(); render(); }
+    if (e.target.closest("#snd")){ S.sound = !S.sound; save(); render(); if (S.sound) bell(false); }
+    if (e.target.closest("#exp")){
+      const blob = new Blob([JSON.stringify(S, null, 2)], { type:"application/json" });
+      const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = `psyco-backup-${today()}.json`;
+      document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+    }
+    if (e.target.closest("#wipe")){
+      if (confirm("Cancellare davvero diario, pratiche e risposte?") && confirm("Ultima conferma: non si può annullare.")){
+        S = fresh(); save(); applyPalette(); render();
+      }
+    }
+  });
+  $("#imp").addEventListener("change", async e => {
+    const f = e.target.files[0]; if (!f) return;
+    try {
+      const data = JSON.parse(await f.text());
+      if (!data || typeof data !== "object" || !data.days) throw 0;
+      if (!confirm("Sostituire i dati attuali con quelli del backup?")) return;
+      S = Object.assign(fresh(), data); save(); applyPalette(); render();
+      alert("Backup importato.");
+    } catch(err){ alert("Questo file non sembra un backup di PSYCO."); }
+  });
+};
+
+/* ============ Avvio ============ */
+applyPalette();
+history.replaceState({ d:0 }, "");
+render();
+if ("serviceWorker" in navigator && location.protocol.startsWith("http")) navigator.serviceWorker.register("sw.js").catch(() => {});
+</script>
+</body>
+</html>
