@@ -33,3 +33,7 @@ L'app usa la voce ungherese del dispositivo.
 - Android: Impostazioni → Sistema → Lingue → Sintesi vocale → motore Google → Magyar.
 
 Gli esercizi sono originali; i libri di riferimento (MagyarOK, Hungarian: An Essential Grammar, Colloquial Hungarian, Complete Hungarian) sono stati usati per argomenti, lessico e verifica delle forme.
+
+## Visite
+
+Le visite sono contate con [GoatCounter](https://www.goatcounter.com/), senza cookie. I dati dell'app non vengono inviati.
